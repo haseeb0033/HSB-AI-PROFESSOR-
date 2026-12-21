@@ -132,6 +132,7 @@ fun MainScreenContainer(
                 "dashboard" -> DashboardScreen(
                     viewModel = viewModel,
                     onStartLesson = { activeTab = "chat" },
+                    onOpenNotes = { activeTab = "notes" },
                     onNavigateToGroups = { activeTab = "groups" }
                 )
                 "chat" -> ChatProfessorScreen(
@@ -156,6 +157,7 @@ fun MainScreenContainer(
 fun DashboardScreen(
     viewModel: ProfessorViewModel,
     onStartLesson: () -> Unit,
+    onOpenNotes: () -> Unit,
     onNavigateToGroups: () -> Unit
 ) {
     val user by viewModel.userState.collectAsState()
@@ -501,7 +503,7 @@ fun DashboardScreen(
                     .background(color = DarkPurple, shape = RoundedCornerShape(28.dp))
                     .border(1.dp, IndigoAccent.copy(alpha = 0.2f), RoundedCornerShape(28.dp))
                     .clickable {
-                        // Will trigger or lead the user to change tabs or explainers
+                        onOpenNotes()
                     }
                     .padding(20.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -512,13 +514,13 @@ fun DashboardScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "Analyze PDF & Notes",
+                        text = "Practice with notes",
                         color = TealAccent,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Convert research to flashcards & summary notes instantly.",
+                        text = "Study offline with flashcards or summarize notes with Gemini.",
                         color = IndigoAccent.copy(alpha = 0.8f),
                         fontSize = 12.sp
                     )
@@ -1167,21 +1169,27 @@ fun ExplainNotesScreen(
     ) {
         // Explainer banner
         Text(
-            text = "📄 Lecture Summarizer & Explainer Engine",
+            text = "Notes Tutor",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White
         )
         Text(
-            text = "Convert any raw notes, textbook chapters, or concepts into study summary summaries, digital key points flashcards, and assessment quizzes instantly.",
+            text = "Practice locally with question and answer pairs, or send your notes to Gemini for a summary and flashcards.",
             fontSize = 12.sp,
             color = Color.White.copy(alpha = 0.7f)
         )
 
         if (analysis == null) {
+            val deck = remember(rawNotes) { parseDeck(rawNotes) }
+            if (rawNotes.isBlank()) {
+                OutlinedButton(onClick = {
+                    rawNotes = "What stores genetic information?: DNA\nSite of photosynthesis: Chloroplast\nWhat carries oxygen in blood?: Hemoglobin"
+                }) { Text("Try 3 biology cards offline", color = TealAccent) }
+            }
             // Lecture paste inputs
             Text(
-                text = "Paste notes or textbook syllabus block:",
+                text = "For offline practice, use one Question: Answer per line.",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
@@ -1223,6 +1231,11 @@ fun ExplainNotesScreen(
                         }
                     }
                 }
+            }
+
+            if (deck.isNotEmpty()) {
+                Text("Offline • First 100 unique pairs • ${deck.size} ready", color = TealAccent)
+                ReviewPanel(deck)
             }
 
             Button(
@@ -1286,44 +1299,7 @@ fun ExplainNotesScreen(
                 }
             }
 
-            // Interactive Flashcards (Flippable Card)
-            if (analysis!!.flashcards.isNotEmpty()) {
-                Text("Digital Revision Flashcards", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 15.sp)
-                Text("Tap on card below to flip definition details:", fontSize = 11.sp, color = Color.White.copy(alpha = 0.5f))
-                
-                var showAnswerIndex by remember { mutableStateOf<Int?>(null) }
-                analysis!!.flashcards.take(3).forEachIndexed { index, card ->
-                    val flipped = showAnswerIndex == index
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(110.dp)
-                            .background(if (flipped) TealAccent.copy(alpha = 0.15f) else SlateCard, RoundedCornerShape(12.dp))
-                            .border(1.dp, if (flipped) TealAccent else SlateBorder, RoundedCornerShape(12.dp))
-                            .clickable { showAnswerIndex = if (flipped) null else index }
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = if (flipped) "DEFINITION ANSWER" else "CONCEPT / TERM QUESTION",
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (flipped) TealAccent else IndigoAccent
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = if (flipped) card.answer else card.question,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-            }
+            ReviewPanel(analysis!!.flashcards.map { ReviewCard(it.question, it.answer) })
 
             // Share section
             var showShareDialog by remember { mutableStateOf(false) }
