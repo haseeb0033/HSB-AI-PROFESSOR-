@@ -1,21 +1,16 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# HSB Professor AI
 
-# Run and deploy your AI Studio app
+An Android study assistant built with Kotlin, Jetpack Compose and Room. Turn sample notes into study material, quiz yourself and create a study plan with Gemini.
 
-This contains everything you need to run your app locally.
+## Local demo
 
-View your app in AI Studio: https://ai.studio/apps/2ed21847-1db4-403c-b0eb-71f92426c77b
+1. Install Android Studio with support for Android Gradle Plugin 9.1.1, JDK 17 and Android SDK 36.1. Use Gradle 9.3.1 locally because this checkout has no wrapper.
+2. Copy `.env.example` to `.env` at the repository root. Set GEMINI_API_KEY to a restricted development key and keep that file private.
+3. Open the root project, sync and run the debug variant on Android 7 or newer. Android Studio manages the debug keystore.
+4. Try a short fictional lesson in the notes screen. Verify generated answers against a trusted source.
 
-## Run Locally
+Run `gradle :app:assembleDebug :app:testDebugUnitTest` from the repository root. Check that your account supports the model configured in GeminiApiClient.kt if requests fail.
 
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
+## Privacy
 
-
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
+Prompts and notes are transmitted to Gemini. Avoid personal student data. The local build embeds the development key in the APK. Before distributing builds, move API calls and credentials to an authenticated server.

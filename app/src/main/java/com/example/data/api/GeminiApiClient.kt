@@ -6,13 +6,12 @@ import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.http.Path
-import retrofit2.http.Query
+import retrofit2.http.Header
 import java.util.concurrent.TimeUnit
 
 // --- Gemini REST API Request & Response structures (using Moshi) ---
@@ -60,7 +59,7 @@ interface GeminiApiService {
     @POST("v1beta/models/{model}:generateContent")
     suspend fun generateContent(
         @Path("model") model: String,
-        @Query("key") apiKey: String,
+        @Header("x-goog-api-key") apiKey: String,
         @Body request: GeminiRequest
     ): GeminiResponse
 }
@@ -77,9 +76,6 @@ object GeminiApiClient {
         .connectTimeout(60, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
-        .addInterceptor(HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
-        })
         .build()
 
     private val service: GeminiApiService by lazy {
@@ -112,7 +108,7 @@ object GeminiApiClient {
         systemPrompt: String
     ): String {
         val apiKey = getApiKey()
-        if (apiKey.isEmpty()) return "Error: Gemini API key is missing. Please add it to the Secrets panel in AI Studio."
+        if (apiKey.isEmpty()) return "Set GEMINI_API_KEY in .env and rebuild the app."
 
         val apiContents = mutableListOf<Content>()
         
@@ -145,7 +141,7 @@ object GeminiApiClient {
             response.candidates?.firstOrNull()?.content?.parts?.firstOrNull()?.text
                 ?: "No response received from HSB Professor AI."
         } catch (e: Exception) {
-            "An error occurred: ${e.message ?: "Unknown API Error"}"
+            "Gemini request failed. Check your connection and API configuration."
         }
     }
 
@@ -193,7 +189,6 @@ object GeminiApiClient {
                 JsonHelper.fromJson<QuizData>(jsonText)
             } else null
         } catch (e: Exception) {
-            e.printStackTrace()
             null
         }
     }
@@ -242,7 +237,6 @@ object GeminiApiClient {
                 JsonHelper.fromJson<StudyPlanRoadmap>(jsonText)
             } else null
         } catch (e: Exception) {
-            e.printStackTrace()
             null
         }
     }
@@ -298,7 +292,6 @@ object GeminiApiClient {
                 JsonHelper.fromJson<NotesAnalysis>(jsonText)
             } else null
         } catch (e: Exception) {
-            e.printStackTrace()
             null
         }
     }
