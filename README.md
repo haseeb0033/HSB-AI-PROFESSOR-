@@ -1,5 +1,11 @@
 # HSB Professor AI
 
+## Live demo
+
+[Open the live demo](https://haseeb0033.github.io/HSB-AI-PROFESSOR-/demo/)
+
+Browser-only functional port of `Review.kt`'s offline deck parser, self-assessed recall and missed-card retry. Verified 2/3 recalled, then a one-card retry. No Gemini, native Android app, database or learning-efficacy claim.
+
 An Android study companion built with Kotlin, Jetpack Compose and Room. Practice recall from your own notes without a network connection, or use Gemini for guided lessons, summaries, quizzes and study plans.
 
 ## Interface preview
